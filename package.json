@@ -1,0 +1,24 @@
+{
+  "name": "tezoyin-hub",
+  "version": "1.0.0",
+  "description": "TezO'yin Hub — 5 ta tezkor mini-o'yin, yagona hamyon (Tanga va XP), kunlik bonus, referal va TOP-20 reytingli Telegram Bot va Mini App",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "telegram-bot",
+    "telegram-mini-app",
+    "express",
+    "termux",
+    "games",
+    "uzbek"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
