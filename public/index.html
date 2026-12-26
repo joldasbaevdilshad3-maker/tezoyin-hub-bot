@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TezO‘yin Hub — 5 ta O‘yin</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="hud-left">
+        <div class="logo-badge">⚡</div>
+        <div>
+          <div class="app-title">TezO‘yin Hub</div>
+          <div class="player-name" id="playerName">Yuklanmoqda...</div>
+        </div>
+      </div>
+      <div class="wallet-pills">
+        <div class="pill pill-coin" title="Tanga">
+          <span>🪙</span>
+          <span id="walletCoins">0</span>
+        </div>
+        <div class="pill pill-xp" title="Tajriba (XP)">
+          <span>⭐</span>
+          <span id="walletXp">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Tab 1: O'yinlar -->
+      <section id="tab-games" class="tab-view active">
+        <div class="daily-banner" id="dailyBanner">
+          <div>
+            <div class="daily-title">🎁 Kunlik Bonus (+50 🪙)</div>
+            <div class="daily-sub" id="dailySub">Har kuni bir marta bepul tanga oling!</div>
+          </div>
+          <button class="btn btn-gold" id="btnDailyClaim">Olish</button>
+        </div>
+
+        <div class="section-heading">5 ta Tezkor O‘yin</div>
+        <div class="games-grid">
+          <button class="game-card card-reaction" data-game="reaction">
+            <div class="game-icon">⚡</div>
+            <div class="game-info">
+              <div class="game-title">Reaksiya Dueli</div>
+              <div class="game-desc">Yashil rang chiqqanda ms aniqlikda bosing</div>
+              <div class="game-stat">Rekord: <span id="statReaction">—</span></div>
+            </div>
+            <div class="game-play-arrow">▶</div>
+          </button>
+
+          <button class="game-card card-crash" data-game="crash">
+            <div class="game-icon">🚀</div>
+            <div class="game-info">
+              <div class="game-title">10s Risk (Crash)</div>
+              <div class="game-desc">Koeffitsient o‘sadi, portlashdan oldin TO‘XTAT!</div>
+              <div class="game-stat">Eng katta: <span id="statCrash">—</span></div>
+            </div>
+            <div class="game-play-arrow">▶</div>
+          </button>
+
+          <button class="game-card card-ludo" data-game="ludo">
+            <div class="game-icon">🎲</div>
+            <div class="game-info">
+              <div class="game-title">Tezkor Ludo Poyga</div>
+              <div class="game-desc">20 kataklik poyga: bonus (+3) va tuzoq (-2)</div>
+              <div class="game-stat">G‘alabalar: <span id="statLudo">0</span></div>
+            </div>
+            <div class="game-play-arrow">▶</div>
+          </button>
+
+          <button class="game-card card-logistics" data-game="logistics">
+            <div class="game-icon">🚚</div>
+            <div class="game-info">
+              <div class="game-title">Dispetcher (Logistika)</div>
+              <div class="game-desc">O‘zbekiston bo‘ylab yuk tashish va yoqilg‘i balansi</div>
+              <div class="game-stat">Reyslar: <span id="statLogistics">0</span></div>
+            </div>
+            <div class="game-play-arrow">▶</div>
+          </button>
+
+          <button class="game-card card-redline" data-game="redline">
+            <div class="game-icon">🔴</div>
+            <div class="game-info">
+              <div class="game-title">Qizil Chiziq</div>
+              <div class="game-desc">10 soniyada harakatlanuvchi nishonni uring (3 ❤️)</div>
+              <div class="game-stat">Rekord: <span id="statRedline">0</span></div>
+            </div>
+            <div class="game-play-arrow">▶</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Tab 2: TOP-20 -->
+      <section id="tab-top" class="tab-view">
+        <div class="subtabs">
+          <button class="subtab active" data-top="coins">🪙 Eng ko‘p tanga</button>
+          <button class="subtab" data-top="reaction">⚡ Eng tezkor reaksiya</button>
+        </div>
+        <div id="leaderboardList" class="leaderboard-list">
+          <div class="empty-state">Yuklanmoqda...</div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Do'stlar va Profil -->
+      <section id="tab-friends" class="tab-view">
+        <div class="ref-card">
+          <div class="ref-badge">🤝 +100 🪙 TANGA</div>
+          <h3>Do‘stingizni taklif qiling!</h3>
+          <p>Do‘stingiz sizning havolangiz orqali kirsa, <strong>ikkangizga ham +100 tanga</strong> beriladi.</p>
+          <div class="ref-box">
+            <input type="text" id="refLinkInput" readonly value="..." />
+            <button class="btn btn-primary" id="btnCopyRef">Nusxa</button>
+          </div>
+          <button class="btn btn-gold btn-full" id="btnShareRef">📤 Guruhga yoki do‘stga yuborish</button>
+          <div class="ref-count">Taklif qilingan do‘stlar: <strong id="statReferrals">0</strong> ta</div>
+        </div>
+
+        <div class="stats-card">
+          <h4>📊 Mening statistikam</h4>
+          <div class="stats-grid">
+            <div class="stat-item"><span>O‘yinlar soni</span><strong id="statGamesPlayed">0</strong></div>
+            <div class="stat-item"><span>Eng tez reaksiya</span><strong id="statBestReactProfile">—</strong></div>
+            <div class="stat-item"><span>Eng katta Crash</span><strong id="statBestCrashProfile">—</strong></div>
+            <div class="stat-item"><span>Ludo g‘alabalari</span><strong id="statLudoProfile">0</strong></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Game Arena Modal -->
+    <div id="gameModal" class="game-modal hidden">
+      <div class="modal-header">
+        <button class="btn-back" id="btnCloseGame">← Orqaga</button>
+        <div class="modal-title" id="modalGameTitle">O‘yin</div>
+        <div class="modal-wallet">🪙 <span id="modalCoins">0</span></div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="games">
+        <span>🎮</span>
+        <small>O‘yinlar</small>
+      </button>
+      <button class="nav-btn" data-tab="top">
+        <span>🏆</span>
+        <small>TOP-20</small>
+      </button>
+      <button class="nav-btn" data-tab="friends">
+        <span>👥</span>
+        <small>Do‘stlar</small>
+      </button>
+    </nav>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
