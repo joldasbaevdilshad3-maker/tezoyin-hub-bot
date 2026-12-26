@@ -35,22 +35,11 @@ cd tezoyin-hub-bot
 npm install
 ```
 
-3. `.env` faylini yarating:
-```bash
-cp .env.example .env
-nano .env
-```
-Ichiga `@BotFather` dan olgan tokeningizni yozing:
-```env
-BOT_TOKEN=123456789:ABCdef...
-WEBAPP_URL=https://sizning-tunnel-manzilingiz.trycloudflare.com
-PORT=3000
-```
-
-4. Ishga tushiring:
+3. Ishga tushiring:
 ```bash
 npm start
 ```
+Birinchi marta ishga tushganda Termux’ning o‘zida `@BotFather` tokenini so‘raydi — tokenni tashlab `Enter` bossangiz, `.env` fayliga **avtomatik saqlaydi** va botni yoqadi!
 
 ### 🌐 Mini App uchun HTTPS (Telegram talabi)
 Telegram Mini App tugmasi faqat `https://` manzil bilan ochiladi. Termux’da buni bepul qilish uchun ikkinchi oynada `cloudflared` ishlatishingiz mumkin:
