@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const readline = require('readline');
 const express = require('express');
 
 // 1. .env faylini tashqi kutubxonasiz o'qish (Termux uchun qulay)
@@ -26,8 +27,8 @@ function loadEnvFile() {
 loadEnvFile();
 
 const PORT = Number(process.env.PORT) || 3000;
-const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
-const WEBAPP_URL = (process.env.WEBAPP_URL || `http://localhost:${PORT}`).trim().replace(/\/+$/, '');
+let BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
+let WEBAPP_URL = (process.env.WEBAPP_URL || `http://localhost:${PORT}`).trim().replace(/\/+$/, '');
 const START_COINS = 100;
 const DAILY_BONUS_COINS = 50;
 const DAILY_BONUS_XP = 15;
@@ -619,11 +620,53 @@ async function handleBotUpdate(update) {
   }
 }
 
+function saveEnvConfig(token, webappUrl) {
+  const envPath = path.join(__dirname, '.env');
+  const existing = fs.existsSync(envPath) ? fs.readFileSync(envPath, 'utf8') : '';
+  const lines = existing
+    .split(/\r?\n/)
+    .filter((l) => l.trim() && !l.startsWith('BOT_TOKEN=') && !l.startsWith('WEBAPP_URL=') && !l.startsWith('PORT='));
+  lines.push(`BOT_TOKEN=${token}`);
+  lines.push(`WEBAPP_URL=${webappUrl}`);
+  lines.push(`PORT=${PORT}`);
+  fs.writeFileSync(envPath, lines.join('\n') + '\n', 'utf8');
+}
+
+function askQuestion(rl, query) {
+  return new Promise((resolve) => rl.question(query, (ans) => resolve(ans.trim())));
+}
+
+async function promptTokenInTermux() {
+  if (!process.stdin.isTTY) {
+    console.log('⚠️  BOT_TOKEN topilmadi. Faqat Web Mini App va API ishlayapti.');
+    return false;
+  }
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  console.log('\n==================================================');
+  console.log("🔑 Telegram Bot Tokeni (.env) hali kiritilmagan.");
+  const inputToken = await askQuestion(rl, "🤖 @BotFather dan olgan BOT_TOKEN ni kiriting (yoki Enter): ");
+  if (!inputToken) {
+    rl.close();
+    console.log('ℹ️  Token kiritilmadi. Faqat Web Mini App va API ishlayapti.');
+    return false;
+  }
+  const inputUrl = await askQuestion(rl, `🌐 Mini App HTTPS manzili (ixtiyoriy, Enter = ${WEBAPP_URL}): `);
+  rl.close();
+
+  BOT_TOKEN = inputToken;
+  if (inputUrl) {
+    WEBAPP_URL = inputUrl.replace(/\/+$/, '');
+  }
+  saveEnvConfig(BOT_TOKEN, WEBAPP_URL);
+  console.log('✅ Token .env fayliga avtomatik saqlandi! Keyingi safar qayta so‘ralmaydi.');
+  console.log('==================================================\n');
+  return true;
+}
+
 async function startBotPolling() {
   if (!BOT_TOKEN || BOT_TOKEN.includes('123456789')) {
-    console.log('⚠️  BOT_TOKEN topilmadi. Faqat Web Mini App va API ishlayapti.');
-    console.log('👉 Telegram botni yoqish uchun .env faylga BOT_TOKEN=... yozing.');
-    return;
+    const gotToken = await promptTokenInTermux();
+    if (!gotToken) return;
   }
 
   try {
