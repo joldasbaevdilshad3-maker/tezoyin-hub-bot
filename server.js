@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const readline = require('readline');
+const { spawn } = require('child_process');
 const express = require('express');
 
 // 1. .env faylini tashqi kutubxonasiz o'qish (Termux uchun qulay)
@@ -562,6 +563,22 @@ async function handleBotUpdate(update) {
         `🔗 Sizning havolangiz:\n<code>${escapeHtml(refLink)}</code>\n\n` +
         `Taklif qilingan do‘stlar: <b>${user.referralCount || 0} ta</b>`
       );
+    } else if (cmd === '/seturl') {
+      if (!arg || !arg.startsWith('https://')) {
+        await sendTelegramMessage(
+          chatId,
+          `🌐 <b>Mini App HTTPS manzilini ulash:</b>\n<code>/seturl https://sizning-manzil.trycloudflare.com</code>`
+        );
+      } else {
+        WEBAPP_URL = arg.replace(/\/+$/, '');
+        saveEnvConfig(BOT_TOKEN, WEBAPP_URL);
+        await syncTelegramMenuButton();
+        await sendTelegramMessage(
+          chatId,
+          `✅ Mini App manzili yangilandi va saqlandi:\n<code>${escapeHtml(WEBAPP_URL)}</code>`,
+          { reply_markup: buildMainKeyboard(from.id) }
+        );
+      }
     } else if (cmd === '/yordam') {
       await sendTelegramMessage(
         chatId,
@@ -571,7 +588,8 @@ async function handleBotUpdate(update) {
         `/balans — Tanga, XP va rekordlar\n` +
         `/bonus — Kunlik +50 tanga olish\n` +
         `/top — TOP-20 reyting\n` +
-        `/referal — +100 tangalik do‘stlar havolasi`
+        `/referal — +100 tangalik do‘stlar havolasi\n` +
+        `/seturl https://... — Mini App HTTPS manzilini ulash`
       );
     }
   } else if (update.callback_query) {
@@ -663,6 +681,53 @@ async function promptTokenInTermux() {
   return true;
 }
 
+async function syncTelegramMenuButton() {
+  if (!botInfo.running || !WEBAPP_URL.startsWith('https://')) return;
+  try {
+    await tgCall('setChatMenuButton', {
+      menu_button: {
+        type: 'web_app',
+        text: "🎮 O'yinlar",
+        web_app: { url: WEBAPP_URL }
+      }
+    });
+    console.log(`🎮 Telegram Menyu tugmasi ulandi: ${WEBAPP_URL}`);
+  } catch (err) {
+    console.error('Menu button xatosi:', err.message);
+  }
+}
+
+function startAutoCloudflared() {
+  if (WEBAPP_URL.startsWith('https://')) return;
+  try {
+    const cf = spawn('cloudflared', ['tunnel', '--url', `http://localhost:${PORT}`], {
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    let found = false;
+    const onData = (chunk) => {
+      if (found) return;
+      const text = chunk.toString();
+      const match = text.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/i);
+      if (match) {
+        found = true;
+        WEBAPP_URL = match[0];
+        if (BOT_TOKEN && !BOT_TOKEN.includes('123456789')) {
+          saveEnvConfig(BOT_TOKEN, WEBAPP_URL);
+        }
+        console.log(`🌐 Cloudflared avtomatik ulandi: ${WEBAPP_URL}`);
+        syncTelegramMenuButton();
+      }
+    };
+    cf.stdout.on('data', onData);
+    cf.stderr.on('data', onData);
+    cf.on('error', () => {
+      // cloudflared o'rnatilmagan bo'lsa jim o'tkazib yuboramiz
+    });
+  } catch {
+    // ignore
+  }
+}
+
 async function startBotPolling() {
   if (!BOT_TOKEN || BOT_TOKEN.includes('123456789')) {
     const gotToken = await promptTokenInTermux();
@@ -686,6 +751,9 @@ async function startBotPolling() {
         { command: 'referal', description: "Do'stni taklif qilish (+100)" }
       ]
     }).catch(() => {});
+
+    await syncTelegramMenuButton();
+    startAutoCloudflared();
 
     let offset = 0;
     while (true) {
